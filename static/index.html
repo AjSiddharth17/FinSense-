@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rulebook Q&amp;A</title>
+<meta name="description" content="Ask about Abu Dhabi Global Market financial regulations and read the clause behind every statement.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23173f4f'/><rect x='7' y='13' width='18' height='7' fill='%23ffe066'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --desk: #e6ecef; --sheet: #ffffff; --ink: #16262e; --quiet: #4c606a;
+  --rule: #b8c6cd; --petrol: #173f4f; --marker: #ffe066; --alert: #9b2c1f;
+  --ui: "Public Sans", system-ui, sans-serif; --text: "Literata", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 1rem/1.5 var(--ui); }
+[hidden] { display: none !important; }
+button, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--petrol); outline-offset: 2px; }
+.page { max-width: 76rem; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+
+h1 { font: 600 clamp(1.9rem, 4.5vw, 2.9rem)/1.12 var(--text); margin: 0 0 .5rem; letter-spacing: -.015em; }
+.intro { margin: 0 0 1.75rem; max-width: 42rem; color: var(--quiet); }
+
+.ask { background: var(--sheet); border: 2px solid var(--petrol); display: flex; align-items: stretch; max-width: 52rem; }
+.ask:focus-within { box-shadow: 0 0 0 3px var(--marker); }
+.ask textarea { flex: 1; min-width: 0; border: 0; padding: 1rem; resize: none; background: none; font-size: 1.1rem; min-height: 3.6rem; max-height: 12rem; }
+.ask textarea:focus { outline: none; }
+.ask button { background: var(--petrol); color: #fff; border: 0; font-weight: 600; padding: 0 1.4rem; cursor: pointer; }
+.ask button:disabled { opacity: .6; cursor: default; }
+.count { font-size: .85rem; color: var(--quiet); margin: .4rem 0 0; min-height: 1.3em; }
+
+.examples { margin-top: 1.25rem; max-width: 52rem; }
+.examples p { margin: 0 0 .25rem; font-weight: 600; }
+.examples button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: .7rem 0; cursor: pointer; color: var(--petrol); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; }
+.examples button:hover { text-decoration-color: currentColor; }
+
+.status { margin: 1.5rem 0 0; font-weight: 600; }
+.status.error { color: var(--alert); }
+
+.result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; margin-top: 2.25rem; align-items: start; }
+.answer h2, .clauses h2 { font: 600 1.35rem/1.3 var(--text); margin: 0 0 .75rem; }
+.answer { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; padding: 0 .3rem .3rem 0; }
+.answer #asked:focus { outline: none; }
+.coverage { margin: 0 0 1rem; padding-left: .8rem; border-left: 6px solid var(--petrol); }
+.coverage.partial { border-left-color: var(--marker); }
+.coverage.none { border-left-color: var(--alert); }
+.coverage strong { display: block; }
+.coverage span { color: var(--quiet); font-size: .95rem; }
+.answer-text p { margin: 0 0 1rem; font-size: 1.08rem; line-height: 1.65; }
+.cite { background: var(--marker); border: 0; padding: 0 .4em; margin: 0 .1em; font-size: .85em; font-weight: 700; line-height: 1.6; cursor: pointer; }
+.cite[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+
+.clause { background: var(--sheet); display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.clause .n { padding: 1.1rem 0 0; text-align: center; font-weight: 700; border-right: 1px solid var(--rule); }
+.clause .body { padding: 1rem 1.25rem 1.2rem; }
+.clause h3 { margin: 0; font-size: .98rem; line-height: 1.4; }
+.clause .ref { margin: 0 0 .6rem; font-size: .9rem; color: var(--quiet); overflow-wrap: anywhere; }
+.clause .words { font-family: var(--text); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clause .words mark { color: inherit; background: none; }
+.clause.open .words mark { background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 / 100% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.clause.open .n { background: var(--marker); }
+.clause.open mark { animation: mark .55s ease-out; }
+@keyframes mark { from { background-size: 0 100%; } }
+.back { display: none; }
+.more, .back { background: none; border: 0; padding: .5rem 0 0; font-weight: 600; color: var(--petrol); text-decoration: underline; cursor: pointer; }
+details { margin-top: 1.5rem; }
+summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+
+footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--quiet); font-size: .92rem; max-width: 52rem; }
+footer p { margin: 0 0 .5rem; }
+footer a { color: var(--petrol); }
+
+@media (max-width: 52rem) {
+  .page { padding: 1.5rem 1rem 2.5rem; }
+  .result { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .answer { position: static; max-height: none; overflow: visible; }
+  .clause { grid-template-columns: 2.4rem minmax(0, 1fr); }
+  .cite { padding: .15em .55em; }
+  .clause.open .back { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .clause.open mark { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Ask the ADGM financial rulebook</h1>
+    <p class="intro">Get an answer from 40 Abu Dhabi Global Market regulations and guidance documents, and read the exact clause behind each statement.</p>
+  </header>
+
+  <main>
+    <form class="ask" id="form">
+      <textarea id="question" rows="1" maxlength="400" aria-label="Your question" placeholder="Type your question"></textarea>
+      <button id="send">Ask</button>
+    </form>
+    <p class="count" id="count" aria-live="polite"></p>
+
+    <section class="examples" id="examples">
+      <p>Try one of these</p>
+      <button type="button">What must a firm do when it suspects money laundering?</button>
+      <button type="button">When must a firm carry out enhanced customer due diligence?</button>
+      <button type="button">What are the rules for holding client money?</button>
+      <button type="button">What is the GST rate on restaurant food in India?</button>
+    </section>
+
+    <p class="status" id="status" role="status" hidden></p>
+
+    <div class="result" id="result" hidden>
+      <section class="answer" aria-labelledby="asked">
+        <h2 id="asked" tabindex="-1"></h2>
+        <p class="coverage" id="coverage"><strong></strong><span></span></p>
+        <div class="answer-text" id="answer"></div>
+      </section>
+      <section class="clauses">
+        <h2 id="clauses-title"></h2>
+        <div id="cited"></div>
+        <details id="others"><summary></summary><div></div></details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>Student project by Siddharth Ahuja. It is not legal advice and is not connected to ADGM. The documents date from 2023 or earlier in most cases, so check the current rulebook before relying on an answer.</p>
+    <p>Questions are sent to Google Gemini, so leave out personal or confidential details. Documents from the <a href="https://github.com/RegNLP/ObliQADataset">ObliQA dataset</a>.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const COVERAGE = {
+  full: ["The clauses answer this", "Select a number to see the clause it came from."],
+  partial: ["The clauses answer part of this", "The answer says what is missing."],
+  none: ["The rulebook doesn't cover this", "Nothing in the closest clauses answers the question."]
+};
+const LONG = 900;
+let busy = false;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function setStatus(message, error) {
+  $("status").hidden = !message;
+  $("status").textContent = message || "";
+  $("status").classList.toggle("error", !!error);
+}
+
+function clauseCard(c) {
+  const card = el("article", "clause");
+  card.id = "clause-" + c.n;
+  card.append(el("div", "n", c.n));
+  const body = el("div", "body");
+  body.append(el("h3", "", c.document), el("p", "ref", "Clause " + c.clause));
+  const words = el("div", "words"), long = c.text.length > LONG;
+  const show = all => {
+    const text = long && !all ? c.text.slice(0, LONG).replace(/\s+\S*$/, "") + " …" : c.text;
+    words.replaceChildren(c.cited ? el("mark", "", text) : text);
+  };
+  show(false);
+  body.append(words);
+  if (long) {
+    const more = el("button", "more", "Show full clause");
+    more.type = "button";
+    more.onclick = () => {
+      const all = more.textContent === "Show full clause";
+      show(all);
+      more.textContent = all ? "Show less" : "Show full clause";
+    };
+    body.append(more);
+  }
+  const back = el("button", "back", "Back to the answer");
+  back.type = "button";
+  back.onclick = () => $("asked").scrollIntoView({ block: "start" });
+  body.append(back);
+  card.append(body);
+  return card;
+}
+
+function openClause(n) {
+  document.querySelectorAll(".clause.open").forEach(c => c.classList.remove("open"));
+  document.querySelectorAll(".cite").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.n === String(n))));
+  const card = $("clause-" + n);
+  if (!card) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  void card.offsetWidth;
+  card.classList.add("open");
+  card.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+}
+
+function answerNodes(text, known) {
+  return text.split(/\n+/).filter(t => t.trim()).map(line => {
+    const p = el("p");
+    line.split(/(\[\d+(?:\s*,\s*\d+)*\])/).forEach(part => {
+      const match = part.match(/^\[([\d,\s]+)\]$/);
+      if (!match) return p.append(part);
+      match[1].split(",").map(x => Number(x)).forEach(n => {
+        if (!known.has(n)) return;
+        const b = el("button", "cite", n);
+        b.type = "button";
+        b.dataset.n = n;
+        b.setAttribute("aria-label", "Show clause " + n);
+        b.setAttribute("aria-pressed", "false");
+        b.onclick = () => openClause(n);
+        p.append(b);
+      });
+    });
+    return p;
+  });
+}
+
+function render(r) {
+  const cited = r.clauses.filter(c => c.cited), others = r.clauses.filter(c => !c.cited);
+  $("asked").textContent = r.question;
+  const [title, note] = COVERAGE[r.coverage];
+  $("coverage").className = "coverage " + r.coverage;
+  $("coverage").children[0].textContent = title;
+  $("coverage").children[1].textContent = note;
+  $("answer").replaceChildren(...answerNodes(r.answer, new Set(r.clauses.map(c => c.n))));
+  $("clauses-title").textContent = cited.length ? "Clauses used in this answer" : "Closest clauses found";
+  $("cited").replaceChildren(...cited.map(clauseCard));
+  $("others").hidden = !others.length;
+  $("others").open = false;
+  $("others").children[0].textContent = cited.length
+    ? `Show ${others.length} more that were found but not used` : `Show the ${others.length} closest clauses`;
+  $("others").children[1].replaceChildren(...others.map(clauseCard));
+  $("examples").hidden = true;
+  $("result").hidden = false;
+  $("asked").focus({ preventScroll: true });
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (busy) return;
+  if (question.length < 5) { setStatus("Type a full question.", true); return $("question").focus(); }
+  busy = $("send").disabled = true;
+  $("result").hidden = true;
+  setStatus("Searching the clauses and writing an answer");
+  const slow = setTimeout(() => setStatus("Still working. The AI service is slower than usual"), 9000);
+  try {
+    const response = await fetch("/api/ask", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question })
+    });
+    const data = await response.json().catch(() => null);
+    clearTimeout(slow);
+    if (!response.ok || !data) throw new Error(data && typeof data.detail === "string" ? data.detail : "The server could not answer. Try again in a minute.");
+    setStatus("");
+    render(data);
+  } catch (e) {
+    clearTimeout(slow);
+    setStatus(e instanceof TypeError ? "Can't reach the server. Check your connection and try again." : e.message, true);
+  } finally {
+    busy = $("send").disabled = false;
+  }
+}
+
+const box = $("question");
+function fit() {
+  box.style.height = "auto";
+  box.style.height = box.scrollHeight + "px";
+  $("count").textContent = box.value.length > 320 ? `${400 - box.value.length} characters left` : "";
+}
+box.addEventListener("input", fit);
+box.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); }
+});
+$("form").addEventListener("submit", e => { e.preventDefault(); ask(box.value); });
+$("examples").addEventListener("click", e => {
+  if (e.target.tagName !== "BUTTON") return;
+  box.value = e.target.textContent;
+  fit();
+  ask(box.value);
+});
+</script>
+</body>
+</html>

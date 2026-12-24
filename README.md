@@ -1,0 +1,60 @@
+# Rulebook Q&A
+
+Ask a question about Abu Dhabi Global Market (ADGM) financial regulations, get an answer, and read the exact clause behind each statement. If the clauses don't cover the question, it says so.
+
+**Live demo:** add your Render link here
+
+## How it works
+
+1. **Keyword search** (BM25 with word stems and two-word phrases) and **vector search** (a fine-tuned `bge-small-en-v1.5`) each rank 12,988 clauses from 40 documents.
+2. The two rankings are merged with Reciprocal Rank Fusion, and the top 8 clauses go to Gemini.
+3. Gemini is told to answer only from those clauses, cite them by number, and mark the answer as full, partial or not covered.
+4. The page shows each cited clause next to the answer.
+
+The embedding model runs as 8-bit ONNX without PyTorch, so the app fits on a free 512 MB server.
+
+## Search results
+
+Validation set: 2,741 questions from 6 documents that were never used in training.
+
+| Method | Recall@1 | Recall@10 | MRR@10 |
+|---|---|---|---|
+| BM25 baseline | 55.0% | 80.3% | 69.4% |
+| Vector, before fine-tuning | 47.6% | 75.4% | 61.7% |
+| Vector, after fine-tuning | 53.9% | 82.1% | 69.1% |
+| Hybrid, before fine-tuning | 55.4% | 81.3% | 70.1% |
+| Hybrid, after fine-tuning | 58.8% | 83.8% | 73.5% |
+| BM25 with stems and phrases | 58.9% | 82.2% | 73.0% |
+
+The app combines the last row's keyword search with the fine-tuned vector search. The Part 4 notebook measures that exact combination: add its "Hybrid, new BM25" row here after running it. The held-out test set is saved for one final run.
+
+**Why the split matters:** in the dataset's original split, about 90% of validation and test questions have an answer clause that also appears in training. These results use a split by whole document instead.
+
+## Limits
+
+- The dataset's questions were written by an LLM, so real questions may be harder.
+- Answer quality has only been checked on a small sample, mainly by whether the right clause was cited.
+- Most documents date from 2023 or earlier. This is not legal advice and is not connected to ADGM.
+
+## Run it locally
+
+```
+pip install -r requirements.txt
+export GEMINI_API_KEY=your-key      # Windows PowerShell: $env:GEMINI_API_KEY="your-key"
+uvicorn app:app --reload
+```
+
+`data/model` must hold `model.onnx`, `tokenizer.json` and `vectors.npy`, made by the Part 5 notebook. To run the tests: `pip install pytest httpx`, then `python -m pytest`. They don't need a key.
+
+## Settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GEMINI_API_KEY` | none | Required. Set it in the host's settings, never in the code |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Which Gemini model writes the answers |
+| `DAILY_LIMIT` | 200 | Questions a day for everyone together |
+| `VISITOR_LIMIT` | 10 | Questions an hour for each visitor |
+
+## Credits
+
+Documents and questions: [ObliQA dataset](https://github.com/RegNLP/ObliQADataset), Gokhan et al., 2024 ([paper](https://arxiv.org/abs/2409.05677)).
