@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinSense: ask the ADGM financial rulebook</title>
-<meta name="description" content="Ask about Abu Dhabi Global Market financial regulations and read the clause behind every statement.">
+<title>FinSense: ask the ADGM and RBI rulebooks</title>
+<meta name="description" content="Ask about Abu Dhabi Global Market and Reserve Bank of India rules and read the clause behind every statement.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23143642'/><rect x='6' y='11' width='5' height='15' rx='1' fill='%23efe4cc'/><rect x='13' y='6' width='6' height='20' rx='1' fill='%23ffe066'/><rect x='21' y='13' width='5' height='13' rx='1' fill='%23e07a5f'/></svg>">
 <meta name="theme-color" content="#143642">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,12 @@ button { cursor: pointer; }
 .brand svg { display: block; }
 .brand rect { transition: transform .3s var(--ease); }
 .brand:hover rect:nth-child(2) { transform: translateY(-2px); }
-.top span { color: var(--on-wall-quiet); font-size: .875rem; }
+.switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 10px; background: rgb(238 244 245 / .08); }
+.switch::before { content: ""; position: absolute; inset: 4px 50% 4px 4px; border-radius: 6px; background: var(--on-wall); transition: transform .3s var(--ease); }
+.rbi .switch::before { transform: translateX(100%); }
+.switch button { position: relative; background: none; border: 0; border-radius: 6px; min-width: 72px; height: 32px; padding: 0 12px; font-size: .875rem; font-weight: 600; color: var(--on-wall-quiet); transition: color .2s var(--ease); }
+.switch button:hover { color: var(--on-wall); }
+.switch button[aria-pressed="true"] { color: var(--ink); }
 
 .desk { flex: 1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 64px; align-content: center; align-items: end; padding-top: 24px; padding-bottom: 40px; }
 h1 { font: 500 clamp(2.375rem, 5vw, 4rem)/1.06 var(--text); letter-spacing: -.02em; margin: 0 0 16px; max-width: 13em; text-wrap: balance; }
@@ -79,6 +84,7 @@ h1 { font: 500 clamp(2.375rem, 5vw, 4rem)/1.06 var(--text); letter-spacing: -.02
 .book.alt { --tone: color-mix(in srgb, var(--kind) 86%, var(--wall)); }
 .rules.alt { --kind: var(--rules); } .regulations.alt { --kind: var(--regulations); } .guidance.alt { --kind: var(--guidance); }
 .book:hover { transform: translateY(-8px); transition-duration: .18s; }
+.shelf.leave .book { transform: translateY(105%); transition: transform .25s ease-in; transition-delay: calc(var(--i) * 3ms); }
 .shelf.enter .book { animation: stand .5s var(--ease) backwards; animation-delay: calc(var(--i) * 12ms); }
 @keyframes stand { from { transform: translateY(100%); } }
 .shelf.searching .book { animation: browse 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * 32ms); }
@@ -136,8 +142,9 @@ h2 { font: 500 1.75rem/1.25 var(--text); letter-spacing: -.01em; margin: 0 0 16p
 .clause.open mark { background-size: 100% 100%; animation: mark .7s var(--ease); }
 @keyframes mark { from { background-size: 0 100%; } }
 .back { display: none; }
-.more, .back { background: none; border: 0; padding: 12px 16px 0 0; font-size: .875rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: text-decoration-color .15s var(--ease); }
-.more:hover, .back:hover { text-decoration-color: currentColor; }
+.source { display: inline-block; color: inherit; }
+.more, .back, .source { background: none; border: 0; padding: 12px 16px 0 0; font-size: .875rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: text-decoration-color .15s var(--ease); }
+.more:hover, .back:hover, .source:hover { text-decoration-color: currentColor; }
 details { margin-top: 20px; }
 summary { cursor: pointer; font-weight: 600; font-size: .9375rem; padding: 8px 0 16px; }
 
@@ -147,7 +154,6 @@ footer a { color: var(--ink); text-underline-offset: 3px; }
 
 @media (max-width: 56rem) {
   .wrap { padding: 0 20px; }
-  .top span { display: none; }
   .desk { grid-template-columns: minmax(0, 1fr); padding-top: 16px; padding-bottom: 32px; }
   .intro { font-size: 1rem; margin-bottom: 24px; }
   .examples { padding-bottom: 0; }
@@ -179,15 +185,18 @@ footer a { color: var(--ink); text-underline-offset: 3px; }
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="5" height="14" rx="1" fill="#efe4cc"/><rect x="9" y="3" width="6" height="19" rx="1" fill="#ffe066"/><rect x="17" y="10" width="5" height="12" rx="1" fill="#e07a5f"/></svg>
       FinSense
     </a>
-    <span>Abu Dhabi Global Market regulations</span>
+    <div class="switch" role="group" aria-label="Rulebook">
+      <button type="button" data-book="adgm" aria-pressed="true">ADGM</button>
+      <button type="button" data-book="rbi" aria-pressed="false">RBI</button>
+    </div>
   </header>
 
   <div class="wrap desk">
     <div>
-      <h1>Ask the ADGM financial rulebook</h1>
-      <p class="intro">Get an answer from 40 Abu Dhabi Global Market regulations and guidance documents, and read the exact clause behind each statement.</p>
+      <h1 id="title">Ask the ADGM financial rulebook</h1>
+      <p class="intro" id="intro">Get an answer from 40 Abu Dhabi Global Market regulations and guidance documents, and read the exact clause behind each statement.</p>
       <form class="ask" id="form">
-        <textarea id="question" rows="1" maxlength="400" aria-label="Your question" aria-describedby="note" placeholder="Type your question"></textarea>
+        <textarea id="question" rows="1" maxlength="400" aria-label="Your question" aria-describedby="note" placeholder="Your question"></textarea>
         <button id="send"><span>Ask</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </form>
       <p class="note" id="note" aria-live="polite"></p>
@@ -206,7 +215,7 @@ footer a { color: var(--ink); text-underline-offset: 3px; }
 <div class="ledge">
   <div class="wrap">
     <p id="status" role="status">40 documents</p>
-    <ul class="legend" aria-hidden="true"><li class="rules">Rulebooks</li><li class="regulations">Regulations</li><li class="guidance">Guidance</li></ul>
+    <ul class="legend" id="legend" aria-hidden="true"><li class="rules">Rulebooks</li><li class="regulations">Regulations</li><li class="guidance">Guidance</li></ul>
   </div>
 </div>
 
@@ -226,8 +235,9 @@ footer a { color: var(--ink); text-underline-offset: 3px; }
 </main>
 
 <footer class="wrap">
-  <p>Student project by Siddharth Ahuja. It is not legal advice and is not connected to ADGM. The documents date from 2023 or earlier in most cases, so check the current rulebook before relying on an answer.</p>
-  <p>Questions are sent to Google Gemini, so leave out personal or confidential details. Documents from the <a href="https://github.com/RegNLP/ObliQADataset">ObliQA dataset</a>.</p>
+  <p>Student project by Siddharth Ahuja. It is not legal advice and is not connected to ADGM or the Reserve Bank of India.</p>
+  <p id="about">The documents date from 2023 or earlier in most cases, so check the current rulebook before relying on an answer. Documents from the <a href="https://github.com/RegNLP/ObliQADataset">ObliQA dataset</a>.</p>
+  <p>Questions are sent to Google Gemini, so leave out personal or confidential details.</p>
 </footer>
 
 <script>
@@ -242,6 +252,24 @@ const COVERAGE = {
   partial: ["The clauses answer part of this", "The answer says what is missing"],
   none: ["The rulebook doesn't cover this", "Nothing in the closest clauses answers the question"]
 };
+const BOOKS = {
+  adgm: {
+    title: "Ask the ADGM financial rulebook", part: "Clause ",
+    intro: "Get an answer from 40 Abu Dhabi Global Market regulations and guidance documents, and read the exact clause behind each statement.",
+    examples: ["What must a firm do when it suspects money laundering?", "When must a firm carry out enhanced customer due diligence?",
+      "What are the rules for holding client money?", "What is the GST rate on restaurant food in India?"],
+    legend: ["Rulebooks", "Regulations", "Guidance"], about: $("about").innerHTML
+  },
+  rbi: {
+    title: "Ask the RBI banking rulebook", part: "Paragraph ",
+    intro: "Get an answer from COUNT Reserve Bank of India directions on commercial banks, payments and currency, and read the exact paragraph behind each statement.",
+    examples: ["How many days after the due date can a credit card late fee be charged?", "Can a bank re-pledge gold jewellery that its borrowers have pledged?",
+      "Does a widow have to open a new bank account to receive family pension?", "What is the GST rate on restaurant food in India?"],
+    legend: ["Commercial banks", "Payments", "Markets and currency"],
+    about: 'RBI text is reproduced from <a href="https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx">rbi.org.in</a> as published on 25 December 2026. Rules for small finance banks, co-operative banks and NBFCs are not included. Check RBI\'s site for later changes.'
+  }
+};
+let book = location.hash === "#rbi" ? "rbi" : "adgm";
 const LONG = 900;
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -257,8 +285,13 @@ function el(tag, className, text) {
 
 /* Shelf */
 async function fillShelf() {
-  const documents = await fetch("/api/documents").then(r => r.ok ? r.json() : []).catch(() => []);
-  if (!documents.length) return;
+  const mine = book, info = BOOKS[mine];
+  const documents = await fetch("/api/documents?book=" + mine).then(r => r.ok ? r.json() : []).catch(() => []);
+  if (!documents.length || mine !== book) return;
+  $("intro").textContent = info.intro.replace("COUNT", documents.length);
+  books.clear();
+  $("shelf").replaceChildren();
+  $("shelf").classList.remove("leave", "answered");
   const total = documents.reduce((sum, d) => sum + d.clauses, 0).toLocaleString("en");
   const tallest = { rules: 92, regulations: 84, guidance: 72 };
   let last = null;
@@ -268,7 +301,7 @@ async function fillShelf() {
     book.style.flexGrow = Math.sqrt(d.clauses);
     book.style.height = tallest[d.kind] - (i * 7) % 19 + "%";
     book.style.setProperty("--i", i);
-    book.append(el("span", "", d.name.replace(/^(Supplementary )?Guidance – /, "")));
+    book.append(el("span", "", d.short.replace(/^(Supplementary )?Guidance – /, "")));
     book.onmouseenter = () => { if (!busy) $("status").textContent = `${d.name}, ${d.clauses.toLocaleString("en")} clauses`; };
     book.onclick = () => { if (!busy && book.dataset.n) openClause(book.dataset.n); };
     books.set(d.name, { book, kind: d.kind });
@@ -280,7 +313,38 @@ async function fillShelf() {
   $("shelf").classList.add("enter");
   setTimeout(() => $("shelf").classList.remove("enter"), 1100);
 }
-const shelfReady = fillShelf();
+
+function showBook() {
+  const info = BOOKS[book];
+  document.documentElement.classList.toggle("rbi", book === "rbi");
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.book === book)));
+  $("title").textContent = info.title;
+  $("intro").textContent = info.intro.replace("COUNT ", "");
+  $("about").innerHTML = info.about;
+  $("examples").querySelectorAll("button").forEach((b, i) => { b.firstChild.textContent = info.examples[i]; });
+  [...$("legend").children].forEach((item, i) => { item.textContent = info.legend[i]; });
+}
+
+async function openBook(name) {
+  if (busy || name === book) return;
+  book = name;
+  history.replaceState(null, "", name === "rbi" ? "#rbi" : location.pathname);
+  note("");
+  box.value = "";
+  fit();
+  document.body.classList.remove("compact");
+  $("result").hidden = true;
+  showBook();
+  if (!calm.matches) {
+    [$("title"), $("intro"), $("examples")].forEach(e => e.animate(
+      { opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 400, easing: "cubic-bezier(.22, 1, .36, 1)" }));
+    $("shelf").classList.add("leave");
+    await wait(330);
+  }
+  shelfReady = fillShelf();
+}
+document.querySelector(".switch").addEventListener("click", e => { if (e.target.dataset.book) openBook(e.target.dataset.book); });
+let shelfReady = fillShelf();
 
 function pullBooks(cited) {
   let order = 0;
@@ -303,7 +367,7 @@ function clauseCard(c, i) {
   card.style.setProperty("--i", Math.min(i, 5) + 2);
   card.append(el("div", "n", c.n));
   const body = el("div", "body");
-  body.append(el("h3", "", c.document), el("p", "ref", "Clause " + c.clause));
+  body.append(el("h3", "", c.document), el("p", "ref", BOOKS[book].part + c.clause));
   const words = el("div", "words"), long = c.text.length > LONG;
   const show = all => {
     const text = long && !all ? c.text.slice(0, LONG).replace(/\s+\S*$/, "") + " …" : c.text;
@@ -320,6 +384,13 @@ function clauseCard(c, i) {
       more.textContent = all ? "Show less" : "Show full clause";
     };
     body.append(more);
+  }
+  if (c.source) {
+    const source = el("a", "source", "Read it on rbi.org.in");
+    source.href = c.source;
+    source.target = "_blank";
+    source.rel = "noopener";
+    body.append(source);
   }
   const back = el("button", "back", "Back to the answer");
   back.type = "button";
@@ -425,7 +496,7 @@ async function ask(question) {
   const slow = setTimeout(() => { $("status").textContent = "Still working. The AI service is slower than usual"; }, 9000);
   try {
     const response = await fetch("/api/ask", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question })
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, book })
     });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data) throw new Error(data && typeof data.detail === "string" ? data.detail : "The server could not answer. Try again in a minute.");
@@ -469,6 +540,7 @@ $("examples").addEventListener("click", e => {
 });
 const arrow = $("send").querySelector("svg");
 $("examples").querySelectorAll("button").forEach(b => b.append(arrow.cloneNode(true)));
+showBook();
 </script>
 </body>
 </html>

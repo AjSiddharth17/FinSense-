@@ -1,6 +1,6 @@
 # FinSense
 
-Ask a question about Abu Dhabi Global Market (ADGM) financial regulations, get an answer, and read the exact clause behind each statement. If the clauses don't cover the question, it says so.
+Ask a question about Abu Dhabi Global Market (ADGM) financial regulations or Reserve Bank of India (RBI) directions, get an answer, and read the exact clause behind each statement. If the clauses don't cover the question, it says so.
 
 **Live demo:** https://rulebook-qa-2ckx.onrender.com/ (the first load can take about 30 seconds)
 
@@ -31,13 +31,24 @@ The held-out test set is saved for one final run.
 
 **Questions that need two linked clauses:** on 497 [ObliQA-XRef](https://huggingface.co/datasets/RegNLP/ObliQA-XRef) dev questions, following references raised the share with both clauses found from 72% to 91%. Sending 12 clauses without following references reached 78%. These questions were built from clauses that refer to each other, so the gain on everyday questions will be smaller.
 
+**RBI rulebook:** 69 directions (7,529 clauses) on commercial banks, payments, currency and money markets, collected on 25 December 2026. The search model has not been trained on RBI text yet. On 70 questions, each with one clause counted as right:
+
+| Method | Top 1 | Top 5 | Top 12 |
+|---|---|---|---|
+| Keyword | 26% | 59% | 69% |
+| Vector | 36% | 66% | 74% |
+| **Hybrid used in the app** | 39% | 63% | 79% |
+
+Claude wrote these questions while looking at the clauses, and they were also used to choose settings, so this is a development check and not a final test. Run it with `python evals/score_rbi.py`.
+
 **Why the split matters:** in the dataset's original split, about 90% of validation and test questions have an answer clause that also appears in training. These results use a split by whole document instead.
 
 ## Limits
 
 - The dataset's questions were written by an LLM, so real questions may be harder.
 - Answer quality has only been checked on a small sample, mainly by whether the right clause was cited.
-- Most documents date from 2023 or earlier. This is not legal advice and is not connected to ADGM.
+- Most documents date from 2023 or earlier. This is not legal advice and is not connected to ADGM or RBI.
+- The RBI rulebook leaves out rules for small finance banks, co-operative banks and NBFCs, and directions that start in April 2027. It doesn't follow references between clauses, and RBI may have changed its rules since they were collected.
 
 ## Run it locally
 
@@ -48,6 +59,8 @@ uvicorn app:app --reload
 ```
 
 `data/model` must hold `model.onnx`, `tokenizer.json` and `vectors.npy`, made by the Part 5 notebook. To run the tests: `pip install pytest httpx`, then `python -m pytest`. They don't need a key.
+
+`python scripts/build_rbi.py pages` downloads the RBI directions and rebuilds `data/rbi`.
 
 ## Settings
 
@@ -61,3 +74,5 @@ uvicorn app:app --reload
 ## Credits
 
 Documents and questions: [ObliQA dataset](https://github.com/RegNLP/ObliQADataset), Gokhan et al., 2024 ([paper](https://arxiv.org/abs/2409.05677)).
+
+RBI directions: [Reserve Bank of India](https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx), reproduced from its website.

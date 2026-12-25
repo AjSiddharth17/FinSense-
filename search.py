@@ -67,22 +67,30 @@ def find_links(passages):
 
 
 class Search:
-    def __init__(self, data=DATA):
-        import onnxruntime as ort
-        from tokenizers import Tokenizer
-
+    def __init__(self, data=DATA, base=None):
+        """`base` is a search that is already loaded. A second rulebook uses its model, to save memory."""
         self.passages = json.loads((data / "passages.json").read_text(encoding="utf-8"))
-        self.links = find_links(self.passages)
-        self.stop = set((data / "stop_words.txt").read_text(encoding="utf-8").split("\n"))
-        self.stemmer = snowballstemmer.stemmer("english")
+        # find_links only knows how the ADGM rulebooks refer to each other
+        self.links = [set() for _ in self.passages] if base else find_links(self.passages)
         vocabulary = (data / "bm25_words.txt").read_text(encoding="utf-8").split("\n")
         self.vocabulary = {w: i for i, w in enumerate(vocabulary)}
         with np.load(data / "bm25.npz") as index:
             self.rows, self.weights, self.starts = index["rows"], index["weights"], index["starts"]
 
-        self.vectors = np.load(data / "model" / "vectors.npy").astype(np.float32)
+        self.vectors = np.load((data if base else data / "model") / "vectors.npy").astype(np.float32)
         if len(self.vectors) != len(self.passages):
             raise RuntimeError("vectors.npy does not match passages.json. Run the Part 5 notebook again.")
+        if base:
+            self.stop, self.stemmer, self.tokenizer, self.model = base.stop, base.stemmer, base.tokenizer, base.model
+        else:
+            self.load_model(data)
+
+    def load_model(self, data):
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        self.stop = set((data / "stop_words.txt").read_text(encoding="utf-8").split("\n"))
+        self.stemmer = snowballstemmer.stemmer("english")
         settings = json.loads((data / "model" / "tokenizer.json").read_text(encoding="utf-8"))
         settings["padding"] = settings["truncation"] = None  # questions are short, so neither is needed
         self.tokenizer = Tokenizer.from_str(json.dumps(settings))

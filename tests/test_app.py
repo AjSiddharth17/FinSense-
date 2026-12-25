@@ -19,6 +19,7 @@ class FakeGemini:
 
     async def generate_content(self, **kwargs):
         self.calls += 1
+        self.request = kwargs
         if self.fail:
             raise errors.APIError(self.fail, {"error": {"message": "x", "status": "y", "code": self.fail}})
         return SimpleNamespace(text=self.text)
@@ -31,8 +32,8 @@ def client():
         yield c
 
 
-def ask(client, question="What must a firm do when it suspects money laundering?", ip="1.1.1.1"):
-    return client.post("/api/ask", json={"question": question}, headers={"x-forwarded-for": ip})
+def ask(client, question="What must a firm do when it suspects money laundering?", ip="1.1.1.1", **more):
+    return client.post("/api/ask", json={"question": question, **more}, headers={"x-forwarded-for": ip})
 
 
 def test_answer_has_cited_clauses(client):
@@ -80,7 +81,7 @@ def test_bad_input_and_missing_key(client):
 
 
 def test_keyword_search_finds_exact_rule(client):
-    search = server.app.state.search
+    search = server.app.state.search["adgm"]
     top = [search.passages[i][:2] for i in search.keyword("Fund Passporting Rules citation")[:3]]
     assert ["5", "1.1.1"] in top
 
@@ -94,7 +95,7 @@ def test_references_are_followed_both_ways():
 
 
 def test_linked_clauses_come_after_the_best_ones(client):
-    search, question = server.app.state.search, "What must a Prospectus include?"
+    search, question = server.app.state.search["adgm"], "What must a Prospectus include?"
     best, more = search.hybrid(question), search.hybrid(question, linked=4)
     assert more[:8] == best and 8 < len(more) <= 12 and len(set(more)) == len(more)
     assert all(search.links[i] & set(best) for i in more[8:])
@@ -102,5 +103,23 @@ def test_linked_clauses_come_after_the_best_ones(client):
 
 def test_shelf_lists_every_document(client):
     shelf = client.get("/api/documents").json()
-    assert len(shelf) == 40 and sum(d["clauses"] for d in shelf) == len(server.app.state.search.passages)
+    assert len(shelf) == 40 and sum(d["clauses"] for d in shelf) == len(server.app.state.search["adgm"].passages)
+    assert {d["kind"] for d in shelf} == {"rules", "regulations", "guidance"}
+
+
+def test_rbi_is_a_separate_rulebook(client):
+    question = "Can a bank tell a customer that they are high risk?"
+    adgm, rbi = ask(client, question).json(), ask(client, question, book="rbi").json()
+    assert server.app.state.gemini.calls == 2  # the saved answer of one rulebook isn't used for the other
+    assert all(c["source"] is None for c in adgm["clauses"])
+    assert all(c["source"].startswith("https://rbi.org.in/") and c["document"] for c in rbi["clauses"])
+    sent = server.app.state.gemini.request
+    assert "Reserve Bank of India" in sent["config"]["system_instruction"] and "ADGM" not in sent["config"]["system_instruction"]
+    assert ask(client, question, book="sebi").status_code == 422
+
+
+def test_rbi_shelf(client):
+    shelf = client.get("/api/documents?book=rbi").json()
+    assert sum(d["clauses"] for d in shelf) == len(server.app.state.search["rbi"].passages)
+    assert all(d["clauses"] and d["short"] and "Reserve Bank" not in d["short"] for d in shelf)
     assert {d["kind"] for d in shelf} == {"rules", "regulations", "guidance"}
