@@ -23,6 +23,7 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 DAILY_LIMIT = int(os.environ.get("DAILY_LIMIT", "200"))        # Gemini questions per day, everyone together
 VISITOR_LIMIT = int(os.environ.get("VISITOR_LIMIT", "10"))     # Gemini questions per hour, per visitor
 CLAUSES = 8
+LINKED = 4  # extra clauses, tied to those 8 by a reference such as "Rule 4.12.19"
 TIMEOUT = 40
 
 RULES = """You answer questions about Abu Dhabi Global Market (ADGM) financial regulations.
@@ -120,7 +121,7 @@ async def ask(body: Question, request: Request):
     state.limits.check(forwarded or request.client.host)
 
     started = time.perf_counter()
-    found = await asyncio.to_thread(state.search.hybrid, question, CLAUSES)
+    found = await asyncio.to_thread(state.search.hybrid, question, CLAUSES, linked=LINKED)
     searched = time.perf_counter()
     passages = [state.search.passages[i] for i in found]
     context = "\n\n".join(f"[{n}] {text}" for n, (_, _, text) in enumerate(passages, 1))
