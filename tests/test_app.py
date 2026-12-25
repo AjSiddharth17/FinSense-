@@ -98,3 +98,9 @@ def test_linked_clauses_come_after_the_best_ones(client):
     best, more = search.hybrid(question), search.hybrid(question, linked=4)
     assert more[:8] == best and 8 < len(more) <= 12 and len(set(more)) == len(more)
     assert all(search.links[i] & set(best) for i in more[8:])
+
+
+def test_shelf_lists_every_document(client):
+    shelf = client.get("/api/documents").json()
+    assert len(shelf) == 40 and sum(d["clauses"] for d in shelf) == len(server.app.state.search.passages)
+    assert {d["kind"] for d in shelf} == {"rules", "regulations", "guidance"}

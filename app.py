@@ -1,11 +1,11 @@
-"""Rulebook Q&A: answers questions about ADGM financial regulations and shows the clause behind each statement."""
+"""FinSense: answers questions about ADGM financial regulations and shows the clause behind each statement."""
 import asyncio
 import json
 import logging
 import os
 import re
 import time
-from collections import OrderedDict, defaultdict, deque
+from collections import Counter, OrderedDict, defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -71,10 +71,18 @@ class Limits:
         self.today += 1
 
 
+def kind(doc):
+    """The type of a document, from its number in documents.json."""
+    return "rules" if int(doc) <= 13 else "regulations" if int(doc) <= 17 else "guidance"
+
+
 @asynccontextmanager
 async def lifespan(app):
     app.state.search = await asyncio.to_thread(Search)
     app.state.documents = json.loads((DATA / "documents.json").read_text(encoding="utf-8"))
+    sizes = Counter(doc for doc, _, _ in app.state.search.passages)
+    app.state.shelf = [{"name": name, "kind": kind(doc), "clauses": sizes[doc]}
+                       for doc, name in app.state.documents.items()]
     key = os.environ.get("GEMINI_API_KEY")
     app.state.gemini = genai.Client(api_key=key) if key else None
     app.state.limits = Limits()
@@ -82,7 +90,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Rulebook Q&A", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="FinSense", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 async def ask_gemini(client, prompt):
@@ -139,6 +147,11 @@ async def ask(body: Question, request: Request):
     if len(state.cache) > 200:
         state.cache.popitem(last=False)
     return result
+
+
+@app.get("/api/documents")
+async def documents(request: Request):
+    return request.app.state.shelf
 
 
 @app.get("/health")

@@ -1,4 +1,4 @@
-# Rulebook Q&A
+# FinSense
 
 Ask a question about Abu Dhabi Global Market (ADGM) financial regulations, get an answer, and read the exact clause behind each statement. If the clauses don't cover the question, it says so.
 
