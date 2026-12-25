@@ -8,12 +8,13 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import app as server  # noqa: E402
+from search import find_links  # noqa: E402
 from google.genai import errors  # noqa: E402
 
 
 class FakeGemini:
     def __init__(self):
-        self.calls, self.fail, self.text = 0, None, '{"coverage":"partial","answer":"Report it [1][2, 3]. Bad [12]."}'
+        self.calls, self.fail, self.text = 0, None, '{"coverage":"partial","answer":"Report it [1][2, 3]. Bad [99]."}'
         self.aio = SimpleNamespace(models=self)
 
     async def generate_content(self, **kwargs):
@@ -36,7 +37,7 @@ def ask(client, question="What must a firm do when it suspects money laundering?
 
 def test_answer_has_cited_clauses(client):
     data = ask(client).json()
-    assert data["coverage"] == "partial" and len(data["clauses"]) == 8
+    assert data["coverage"] == "partial" and 8 <= len(data["clauses"]) <= server.CLAUSES + server.LINKED
     assert [c["n"] for c in data["clauses"] if c["cited"]] == [1, 2, 3]
     assert all(c["document"] and c["clause"] and c["text"] for c in data["clauses"])
 
@@ -82,3 +83,18 @@ def test_keyword_search_finds_exact_rule(client):
     search = server.app.state.search
     top = [search.passages[i][:2] for i in search.keyword("Fund Passporting Rules citation")[:3]]
     assert ["5", "1.1.1"] in top
+
+
+def test_references_are_followed_both_ways():
+    names = [("13", "4.12.19", "Apply 150%."), ("13", "4.12.20", "For the purposes of Rule 4.12.19, include funds."),
+             ("3", "4.12.19", "Same number, other book."), ("7", "5.2.1.(3)", "Text."), ("3", "1.1.1", "See GEN Rules 9.9.9 and 5.2.1(3)."),
+             ("17", "Part 6.Chapter 1.70.(1)", "Text."), ("11", "2.1.1", "Liable under section 70(1) of the FSMR."),
+             ("11", "2.1.2", "See section 70 of the Insolvency Regulations.")]
+    assert find_links(names) == [{1}, {0}, set(), {4}, {3}, {6}, {5}, set()]
+
+
+def test_linked_clauses_come_after_the_best_ones(client):
+    search, question = server.app.state.search, "What must a Prospectus include?"
+    best, more = search.hybrid(question), search.hybrid(question, linked=4)
+    assert more[:8] == best and 8 < len(more) <= 12 and len(set(more)) == len(more)
+    assert all(search.links[i] & set(best) for i in more[8:])

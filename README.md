@@ -2,12 +2,12 @@
 
 Ask a question about Abu Dhabi Global Market (ADGM) financial regulations, get an answer, and read the exact clause behind each statement. If the clauses don't cover the question, it says so.
 
-**Live demo:** add your Render link here
+**Live demo:** https://rulebook-qa-2ckx.onrender.com/ (the first load can take about 30 seconds)
 
 ## How it works
 
 1. **Keyword search** (BM25 with word stems and two-word phrases) and **vector search** (a fine-tuned `bge-small-en-v1.5`) each rank 12,988 clauses from 40 documents.
-2. The two rankings are merged with Reciprocal Rank Fusion, and the top 8 clauses go to Gemini.
+2. The two rankings are merged with Reciprocal Rank Fusion, and the top 8 clauses are kept. Up to 4 more are added when a reference such as "Rule 4.12.19" ties them to those 8. All of them go to Gemini.
 3. Gemini is told to answer only from those clauses, cite them by number, and mark the answer as full, partial or not covered.
 4. The page shows each cited clause next to the answer.
 
@@ -25,8 +25,11 @@ Validation set: 2,741 questions from 6 documents that were never used in trainin
 | Hybrid, before fine-tuning | 55.4% | 81.3% | 70.1% |
 | Hybrid, after fine-tuning | 58.8% | 83.8% | 73.5% |
 | BM25 with stems and phrases | 58.9% | 82.2% | 73.0% |
+| **Hybrid used in the app** (last row + compressed vectors) | 61.3% | 84.9% | 75.8% |
 
-The app combines the last row's keyword search with the fine-tuned vector search. The Part 4 notebook measures that exact combination: add its "Hybrid, new BM25" row here after running it. The held-out test set is saved for one final run.
+The held-out test set is saved for one final run.
+
+**Questions that need two linked clauses:** on 497 [ObliQA-XRef](https://huggingface.co/datasets/RegNLP/ObliQA-XRef) dev questions, following references raised the share with both clauses found from 72% to 91%. Sending 12 clauses without following references reached 78%. These questions were built from clauses that refer to each other, so the gain on everyday questions will be smaller.
 
 **Why the split matters:** in the dataset's original split, about 90% of validation and test questions have an answer clause that also appears in training. These results use a split by whole document instead.
 
